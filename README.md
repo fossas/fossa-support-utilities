@@ -16,6 +16,7 @@ Each tool lives in its own folder with its own README. This page shows what's he
 | [`snippets/results-analysis/walk_all.py`](snippets/results-analysis/README.md) | Walk every project in an org, collect snippet matches, and write a JSON dump plus a TSV ranked by `loc_contig` (longest run of consecutive matched lines, imports removed). | Python (stdlib) | Public + snippet endpoints |
 | [`snippets/results-output/snippet_issues_to_jira.py`](snippets/results-output/README.md) | Turn snippet licensing issues into a Jira-ready JSON payload: one ticket per matched package, with `.properties` and import-only matches filtered out. | Python (stdlib) | Public + snippet endpoints |
 | [`fossa-deps/samples/add-teams/`](fossa-deps/samples/add-teams/TEAM-WORKFLOW-README.md) | GitHub Actions workflow and shell script that create a FOSSA team if it's missing, then run `fossa analyze` with the project assigned to it. | GitHub Actions, bash | Public |
+| [`policy-scans/fossa-rescan-projects.sh`](policy-scans/README.md) | Re-run the policy scan (**Run policy scan**) for a list of projects and wait until each one finishes. Use it after a bulk policy change, which skips projects already on that policy. | bash, `curl`, Python (stdlib) | **Internal** (`/api/organization/scan`) + public |
 
 ### Which tool do I need?
 
@@ -25,6 +26,7 @@ Each tool lives in its own folder with its own README. This page shows what's he
 - **"Which snippet matches are real copied code?"** → `walk_all.py` (whole org, TSV for triage)
 - **"Open Jira tickets for snippet matches"** → `snippet_issues_to_jira.py`
 - **"New repos should land in the right team automatically"** → `fossa-deps/samples/add-teams/`
+- **"Re-run the policy scan on these projects now"** → `fossa-rescan-projects.sh`
 
 ## Getting started
 
@@ -57,6 +59,7 @@ The tools don't all use the same variable names yet:
 | `walk_all.py` | `FOSSA_API_KEY` | app.fossa.com only (hardcoded) |
 | `snippet_issues_to_jira.py` | `FOSSA_API_KEY` | `--base-url`, the API base including `/api` (e.g. `https://app.fossa.com/api`). Links in the output still point to app.fossa.com. |
 | `manage-team-and-analyze.sh` | `FOSSA_API_KEY` | `FOSSA_ENDPOINT` |
+| `fossa-rescan-projects.sh` | `FOSSA_API_KEY` | `FOSSA_ENDPOINT` |
 | `fossa-issues.sh` | `FOSSA_API_TOKEN` | `FOSSA_HOST` or `--host` |
 | `export-ignore-rules.py` | Passed as the first argument (`python export-ignore-rules.py <token>`). Clear it from your shell history afterwards. | Always app.fossa.com; can't be changed |
 
@@ -68,6 +71,7 @@ For a dedicated or self-hosted FOSSA instance (for example `https://app.<custome
 - **These tools write:**
   - `fossa_add_dependency.py` changes a project's dependencies. Run it with `--validate-only` first.
   - The team workflow and script create teams and upload analyses.
+  - `fossa-rescan-projects.sh` queues policy scans. It's a dry run unless you pass `--apply`.
 - **Customer data:** exports and JSON dumps contain the data of whichever org the token belongs to. Keep them out of this repository, and delete them when you're done.
 
 ## Contributing
